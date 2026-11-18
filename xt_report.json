@@ -1,0 +1,1291 @@
+[
+  {
+    "path": "C:\\LM_Vibe\\AutoSolid\\testXT\\DNO.x_t",
+    "bytes": 7459,
+    "lines": 106,
+    "tokens": 1893,
+    "has_parasolid_header": true,
+    "header_end_line": 22,
+    "header": [
+      "**ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz**************************",
+      "**PARASOLID !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~0123456789**************************",
+      "**PART1;",
+      "MC=AMD64;",
+      "MC_MODEL=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel;",
+      "MC_ID=unknown;",
+      "OS=Windows_NT;",
+      "OS_RELEASE=unknown;",
+      "FRU=Parasolid Version 35.1, build 251, 11- 4-2023;",
+      "APPL=SOLIDWORKS 2024-2024157;",
+      "SITE=;",
+      "USER=unknown;",
+      "FORMAT=text;",
+      "GUISE=transmit;",
+      "KEY=26031.321172.002 ���_00;",
+      "FILE=26031.321172.002 ���_00.x_t;",
+      "DATE=Mon Nov 16 17:26:23 2026;",
+      "**PART2;",
+      "SCH=SCH_3501251_35102;",
+      "USFLD_SIZE=0;",
+      "**PART3;",
+      "**END_OF_HEADER*****************************************************************"
+    ],
+    "keyword_counts": {
+      "solid": 3,
+      "line": 2,
+      "face": 1,
+      "body": 3
+    },
+    "complex_keyword_counts": {},
+    "decimal_count": 46,
+    "decimal_min": -0.44,
+    "decimal_max": 0.377,
+    "line_prefix_counts_top20": [
+      [
+        "0",
+        16
+      ],
+      [
+        "1",
+        5
+      ],
+      [
+        "7",
+        3
+      ],
+      [
+        "8",
+        3
+      ],
+      [
+        "73",
+        2
+      ],
+      [
+        "6",
+        2
+      ],
+      [
+        "5",
+        2
+      ],
+      [
+        "114",
+        2
+      ],
+      [
+        "4",
+        2
+      ],
+      [
+        "6231",
+        1
+      ],
+      [
+        "30",
+        1
+      ],
+      [
+        "00000000000018",
+        1
+      ],
+      [
+        "39",
+        1
+      ],
+      [
+        "51",
+        1
+      ],
+      [
+        "55",
+        1
+      ],
+      [
+        "44",
+        1
+      ],
+      [
+        "56",
+        1
+      ],
+      [
+        "68",
+        1
+      ],
+      [
+        "59",
+        1
+      ],
+      [
+        "77",
+        1
+      ]
+    ],
+    "contains_replacement_char": true,
+    "heuristic_hints": [
+      "small_file",
+      "no_obvious_complex_geometry_words"
+    ]
+  },
+  {
+    "path": "C:\\LM_Vibe\\AutoSolid\\testXT\\FASAD_01.x_t",
+    "bytes": 16032,
+    "lines": 210,
+    "tokens": 3776,
+    "has_parasolid_header": true,
+    "header_end_line": 22,
+    "header": [
+      "**ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz**************************",
+      "**PARASOLID !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~0123456789**************************",
+      "**PART1;",
+      "MC=AMD64;",
+      "MC_MODEL=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel;",
+      "MC_ID=unknown;",
+      "OS=Windows_NT;",
+      "OS_RELEASE=unknown;",
+      "FRU=Parasolid Version 35.1, build 251, 11- 4-2023;",
+      "APPL=SOLIDWORKS 2024-2024157;",
+      "SITE=;",
+      "USER=unknown;",
+      "FORMAT=text;",
+      "GUISE=transmit;",
+      "KEY=26031.325522.004 �����_01;",
+      "FILE=26031.325522.004 �����_01.x_t;",
+      "DATE=Mon Nov 16 17:26:58 2026;",
+      "**PART2;",
+      "SCH=SCH_3501251_35102;",
+      "USFLD_SIZE=0;",
+      "**PART3;",
+      "**END_OF_HEADER*****************************************************************"
+    ],
+    "keyword_counts": {
+      "solid": 3,
+      "line": 2,
+      "face": 1,
+      "body": 5
+    },
+    "complex_keyword_counts": {},
+    "decimal_count": 172,
+    "decimal_min": -0.7915,
+    "decimal_max": 2.767,
+    "line_prefix_counts_top20": [
+      [
+        "0",
+        33
+      ],
+      [
+        "1",
+        10
+      ],
+      [
+        "82",
+        6
+      ],
+      [
+        "3",
+        6
+      ],
+      [
+        "6",
+        5
+      ],
+      [
+        "4",
+        4
+      ],
+      [
+        "2",
+        3
+      ],
+      [
+        "14",
+        3
+      ],
+      [
+        "15",
+        2
+      ],
+      [
+        "8",
+        2
+      ],
+      [
+        "31",
+        2
+      ],
+      [
+        "-1",
+        2
+      ],
+      [
+        "9",
+        2
+      ],
+      [
+        "290802",
+        2
+      ],
+      [
+        "81",
+        2
+      ],
+      [
+        "02",
+        2
+      ],
+      [
+        "6231",
+        1
+      ],
+      [
+        "0000000055",
+        1
+      ],
+      [
+        "25",
+        1
+      ],
+      [
+        "-18",
+        1
+      ]
+    ],
+    "contains_replacement_char": true,
+    "heuristic_hints": [
+      "no_obvious_complex_geometry_words"
+    ]
+  },
+  {
+    "path": "C:\\LM_Vibe\\AutoSolid\\testXT\\PEREGORODKA.x_t",
+    "bytes": 29706,
+    "lines": 377,
+    "tokens": 6698,
+    "has_parasolid_header": true,
+    "header_end_line": 22,
+    "header": [
+      "**ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz**************************",
+      "**PARASOLID !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~0123456789**************************",
+      "**PART1;",
+      "MC=AMD64;",
+      "MC_MODEL=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel;",
+      "MC_ID=unknown;",
+      "OS=Windows_NT;",
+      "OS_RELEASE=unknown;",
+      "FRU=Parasolid Version 35.1, build 251, 11- 4-2023;",
+      "APPL=SOLIDWORKS 2024-2024157;",
+      "SITE=;",
+      "USER=unknown;",
+      "FORMAT=text;",
+      "GUISE=transmit;",
+      "KEY=26031.325451.004 �����������_00;",
+      "FILE=26031.325451.004 �����������_00.x_t;",
+      "DATE=Mon Nov 16 17:26:55 2026;",
+      "**PART2;",
+      "SCH=SCH_3501251_35102;",
+      "USFLD_SIZE=0;",
+      "**PART3;",
+      "**END_OF_HEADER*****************************************************************"
+    ],
+    "keyword_counts": {
+      "solid": 3,
+      "line": 2,
+      "face": 1,
+      "edge": 1,
+      "body": 5
+    },
+    "complex_keyword_counts": {},
+    "decimal_count": 300,
+    "decimal_min": -0.464,
+    "decimal_max": 2.791656854249495,
+    "line_prefix_counts_top20": [
+      [
+        "0",
+        48
+      ],
+      [
+        "1",
+        12
+      ],
+      [
+        "2",
+        10
+      ],
+      [
+        "6",
+        8
+      ],
+      [
+        "9",
+        7
+      ],
+      [
+        "7",
+        6
+      ],
+      [
+        "3",
+        6
+      ],
+      [
+        "82",
+        6
+      ],
+      [
+        "5",
+        5
+      ],
+      [
+        "21568627451",
+        5
+      ],
+      [
+        "54901960784314",
+        5
+      ],
+      [
+        "17",
+        4
+      ],
+      [
+        "4",
+        4
+      ],
+      [
+        "80",
+        3
+      ],
+      [
+        "64705882",
+        3
+      ],
+      [
+        "04107280",
+        3
+      ],
+      [
+        "7234982",
+        3
+      ],
+      [
+        "56",
+        2
+      ],
+      [
+        "69",
+        2
+      ],
+      [
+        "019",
+        2
+      ]
+    ],
+    "contains_replacement_char": true,
+    "heuristic_hints": [
+      "no_obvious_complex_geometry_words"
+    ]
+  },
+  {
+    "path": "C:\\LM_Vibe\\AutoSolid\\testXT\\POLKA_02.x_t",
+    "bytes": 21157,
+    "lines": 273,
+    "tokens": 4967,
+    "has_parasolid_header": true,
+    "header_end_line": 22,
+    "header": [
+      "**ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz**************************",
+      "**PARASOLID !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~0123456789**************************",
+      "**PART1;",
+      "MC=AMD64;",
+      "MC_MODEL=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel;",
+      "MC_ID=unknown;",
+      "OS=Windows_NT;",
+      "OS_RELEASE=unknown;",
+      "FRU=Parasolid Version 35.1, build 251, 11- 4-2023;",
+      "APPL=SOLIDWORKS 2024-2024157;",
+      "SITE=;",
+      "USER=unknown;",
+      "FORMAT=text;",
+      "GUISE=transmit;",
+      "KEY=26031.325713.004 �����_02;",
+      "FILE=26031.325713.004 �����_02.x_t;",
+      "DATE=Mon Nov 16 17:26:59 2026;",
+      "**PART2;",
+      "SCH=SCH_3501251_35102;",
+      "USFLD_SIZE=0;",
+      "**PART3;",
+      "**END_OF_HEADER*****************************************************************"
+    ],
+    "keyword_counts": {
+      "solid": 3,
+      "line": 2,
+      "face": 1,
+      "edge": 1,
+      "body": 4
+    },
+    "complex_keyword_counts": {},
+    "decimal_count": 223,
+    "decimal_min": -0.7945,
+    "decimal_max": 2.478,
+    "line_prefix_counts_top20": [
+      [
+        "0",
+        26
+      ],
+      [
+        "29",
+        12
+      ],
+      [
+        "3",
+        10
+      ],
+      [
+        "1",
+        10
+      ],
+      [
+        "2",
+        6
+      ],
+      [
+        "6",
+        6
+      ],
+      [
+        "5",
+        5
+      ],
+      [
+        "82",
+        5
+      ],
+      [
+        "9",
+        4
+      ],
+      [
+        "4",
+        4
+      ],
+      [
+        "15",
+        4
+      ],
+      [
+        "21",
+        3
+      ],
+      [
+        "130",
+        2
+      ],
+      [
+        "154",
+        2
+      ],
+      [
+        "59",
+        2
+      ],
+      [
+        "05",
+        2
+      ],
+      [
+        "37",
+        2
+      ],
+      [
+        "260",
+        2
+      ],
+      [
+        "81",
+        2
+      ],
+      [
+        "16",
+        2
+      ]
+    ],
+    "contains_replacement_char": true,
+    "heuristic_hints": [
+      "no_obvious_complex_geometry_words"
+    ]
+  },
+  {
+    "path": "C:\\LM_Vibe\\AutoSolid\\testXT\\STENKA-BOKOVAYA_00.x_t",
+    "bytes": 53344,
+    "lines": 666,
+    "tokens": 12219,
+    "has_parasolid_header": true,
+    "header_end_line": 22,
+    "header": [
+      "**ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz**************************",
+      "**PARASOLID !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~0123456789**************************",
+      "**PART1;",
+      "MC=AMD64;",
+      "MC_MODEL=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel;",
+      "MC_ID=unknown;",
+      "OS=Windows_NT;",
+      "OS_RELEASE=unknown;",
+      "FRU=Parasolid Version 35.1, build 251, 11- 4-2023;",
+      "APPL=SOLIDWORKS 2024-2024157;",
+      "SITE=;",
+      "USER=unknown;",
+      "FORMAT=text;",
+      "GUISE=transmit;",
+      "KEY=26031.325413.004 ������ �������_00;",
+      "FILE=26031.325413.004 ������ �������_00.x_t;",
+      "DATE=Mon Nov 16 17:26:57 2026;",
+      "**PART2;",
+      "SCH=SCH_3501251_35102;",
+      "USFLD_SIZE=0;",
+      "**PART3;",
+      "**END_OF_HEADER*****************************************************************"
+    ],
+    "keyword_counts": {
+      "solid": 3,
+      "line": 2,
+      "face": 1,
+      "edge": 1,
+      "body": 3
+    },
+    "complex_keyword_counts": {},
+    "decimal_count": 628,
+    "decimal_min": -0.944,
+    "decimal_max": 3.17209669878504,
+    "line_prefix_counts_top20": [
+      [
+        "0",
+        83
+      ],
+      [
+        "3",
+        34
+      ],
+      [
+        "1",
+        30
+      ],
+      [
+        "2",
+        19
+      ],
+      [
+        "7",
+        16
+      ],
+      [
+        "6",
+        12
+      ],
+      [
+        "4",
+        12
+      ],
+      [
+        "9",
+        11
+      ],
+      [
+        "5",
+        10
+      ],
+      [
+        "786582327",
+        9
+      ],
+      [
+        "8",
+        8
+      ],
+      [
+        "4314",
+        7
+      ],
+      [
+        "17236",
+        7
+      ],
+      [
+        "0321",
+        6
+      ],
+      [
+        "-1",
+        5
+      ],
+      [
+        "15",
+        4
+      ],
+      [
+        "17",
+        4
+      ],
+      [
+        "14",
+        4
+      ],
+      [
+        "96520321",
+        4
+      ],
+      [
+        "496520321",
+        4
+      ]
+    ],
+    "contains_replacement_char": true,
+    "heuristic_hints": [
+      "no_obvious_complex_geometry_words"
+    ]
+  },
+  {
+    "path": "C:\\LM_Vibe\\AutoSolid\\testXT\\STENKA-BOKOVAYA_01.x_t",
+    "bytes": 53238,
+    "lines": 665,
+    "tokens": 12249,
+    "has_parasolid_header": true,
+    "header_end_line": 22,
+    "header": [
+      "**ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz**************************",
+      "**PARASOLID !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~0123456789**************************",
+      "**PART1;",
+      "MC=AMD64;",
+      "MC_MODEL=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel;",
+      "MC_ID=unknown;",
+      "OS=Windows_NT;",
+      "OS_RELEASE=unknown;",
+      "FRU=Parasolid Version 35.1, build 251, 11- 4-2023;",
+      "APPL=SOLIDWORKS 2024-2024157;",
+      "SITE=;",
+      "USER=unknown;",
+      "FORMAT=text;",
+      "GUISE=transmit;",
+      "KEY=26031.325413.004 ������ �������_01;",
+      "FILE=26031.325413.004 ������ �������_01.x_t;",
+      "DATE=Mon Nov 16 17:27:04 2026;",
+      "**PART2;",
+      "SCH=SCH_3501251_35102;",
+      "USFLD_SIZE=0;",
+      "**PART3;",
+      "**END_OF_HEADER*****************************************************************"
+    ],
+    "keyword_counts": {
+      "solid": 3,
+      "line": 2,
+      "face": 1,
+      "edge": 1,
+      "body": 4
+    },
+    "complex_keyword_counts": {},
+    "decimal_count": 633,
+    "decimal_min": -0.044,
+    "decimal_max": 3.17209669878504,
+    "line_prefix_counts_top20": [
+      [
+        "0",
+        72
+      ],
+      [
+        "1",
+        35
+      ],
+      [
+        "2",
+        29
+      ],
+      [
+        "5",
+        13
+      ],
+      [
+        "82",
+        12
+      ],
+      [
+        "3",
+        11
+      ],
+      [
+        "8",
+        10
+      ],
+      [
+        "6",
+        10
+      ],
+      [
+        "0815",
+        10
+      ],
+      [
+        "7",
+        9
+      ],
+      [
+        "9",
+        7
+      ],
+      [
+        "64",
+        7
+      ],
+      [
+        "480658146",
+        7
+      ],
+      [
+        "314",
+        6
+      ],
+      [
+        "8627451",
+        6
+      ],
+      [
+        "11764705882",
+        6
+      ],
+      [
+        "4392",
+        6
+      ],
+      [
+        "31",
+        5
+      ],
+      [
+        "57107",
+        5
+      ],
+      [
+        "-1",
+        4
+      ]
+    ],
+    "contains_replacement_char": true,
+    "heuristic_hints": [
+      "no_obvious_complex_geometry_words"
+    ]
+  },
+  {
+    "path": "C:\\LM_Vibe\\AutoSolid\\testXT\\STENKA-NIZHNYAYA.x_t",
+    "bytes": 43537,
+    "lines": 546,
+    "tokens": 9814,
+    "has_parasolid_header": true,
+    "header_end_line": 22,
+    "header": [
+      "**ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz**************************",
+      "**PARASOLID !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~0123456789**************************",
+      "**PART1;",
+      "MC=AMD64;",
+      "MC_MODEL=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel;",
+      "MC_ID=unknown;",
+      "OS=Windows_NT;",
+      "OS_RELEASE=unknown;",
+      "FRU=Parasolid Version 35.1, build 251, 11- 4-2023;",
+      "APPL=SOLIDWORKS 2024-2024157;",
+      "SITE=;",
+      "USER=unknown;",
+      "FORMAT=text;",
+      "GUISE=transmit;",
+      "KEY=26031.325463.007 ������ ������_00;",
+      "FILE=26031.325463.007 ������ ������_00.x_t;",
+      "DATE=Mon Nov 16 17:26:58 2026;",
+      "**PART2;",
+      "SCH=SCH_3501251_35102;",
+      "USFLD_SIZE=0;",
+      "**PART3;",
+      "**END_OF_HEADER*****************************************************************"
+    ],
+    "keyword_counts": {
+      "solid": 3,
+      "line": 2,
+      "face": 1,
+      "edge": 1,
+      "body": 5
+    },
+    "complex_keyword_counts": {},
+    "decimal_count": 457,
+    "decimal_min": -0.7945,
+    "decimal_max": 0.854901960784314,
+    "line_prefix_counts_top20": [
+      [
+        "0",
+        61
+      ],
+      [
+        "1",
+        35
+      ],
+      [
+        "3",
+        20
+      ],
+      [
+        "5",
+        13
+      ],
+      [
+        "6",
+        11
+      ],
+      [
+        "7",
+        10
+      ],
+      [
+        "9",
+        8
+      ],
+      [
+        "4",
+        7
+      ],
+      [
+        "81",
+        7
+      ],
+      [
+        "97997",
+        7
+      ],
+      [
+        "8",
+        6
+      ],
+      [
+        "4314",
+        4
+      ],
+      [
+        "2",
+        3
+      ],
+      [
+        "15",
+        3
+      ],
+      [
+        "137192",
+        3
+      ],
+      [
+        "104137192",
+        3
+      ],
+      [
+        "97",
+        3
+      ],
+      [
+        "82",
+        3
+      ],
+      [
+        "944297997",
+        3
+      ],
+      [
+        "95166794",
+        3
+      ]
+    ],
+    "contains_replacement_char": true,
+    "heuristic_hints": [
+      "no_obvious_complex_geometry_words"
+    ]
+  },
+  {
+    "path": "C:\\LM_Vibe\\AutoSolid\\testXT\\STENKA-VERHNYAYA.x_t",
+    "bytes": 66890,
+    "lines": 832,
+    "tokens": 15498,
+    "has_parasolid_header": true,
+    "header_end_line": 22,
+    "header": [
+      "**ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz**************************",
+      "**PARASOLID !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~0123456789**************************",
+      "**PART1;",
+      "MC=AMD64;",
+      "MC_MODEL=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel;",
+      "MC_ID=unknown;",
+      "OS=Windows_NT;",
+      "OS_RELEASE=unknown;",
+      "FRU=Parasolid Version 35.1, build 251, 11- 4-2023;",
+      "APPL=SOLIDWORKS 2024-2024157;",
+      "SITE=;",
+      "USER=unknown;",
+      "FORMAT=text;",
+      "GUISE=transmit;",
+      "KEY=26031.325463.008 ������ �������_00;",
+      "FILE=26031.325463.008 ������ �������_00.x_t;",
+      "DATE=Mon Nov 16 17:26:54 2026;",
+      "**PART2;",
+      "SCH=SCH_3501251_35102;",
+      "USFLD_SIZE=0;",
+      "**PART3;",
+      "**END_OF_HEADER*****************************************************************"
+    ],
+    "keyword_counts": {
+      "solid": 3,
+      "line": 2,
+      "face": 1,
+      "edge": 1,
+      "body": 5
+    },
+    "complex_keyword_counts": {},
+    "decimal_count": 728,
+    "decimal_min": -0.7945,
+    "decimal_max": 1.134876262392076,
+    "line_prefix_counts_top20": [
+      [
+        "0",
+        108
+      ],
+      [
+        "6",
+        29
+      ],
+      [
+        "1",
+        25
+      ],
+      [
+        "3",
+        21
+      ],
+      [
+        "5",
+        14
+      ],
+      [
+        "2",
+        13
+      ],
+      [
+        "7",
+        12
+      ],
+      [
+        "8",
+        12
+      ],
+      [
+        "81",
+        11
+      ],
+      [
+        "9",
+        9
+      ],
+      [
+        "4",
+        9
+      ],
+      [
+        "17",
+        9
+      ],
+      [
+        "15",
+        7
+      ],
+      [
+        "19",
+        6
+      ],
+      [
+        "82",
+        6
+      ],
+      [
+        "265824119",
+        6
+      ],
+      [
+        "44",
+        4
+      ],
+      [
+        "16",
+        4
+      ],
+      [
+        "99",
+        4
+      ],
+      [
+        "31",
+        4
+      ]
+    ],
+    "contains_replacement_char": true,
+    "heuristic_hints": [
+      "no_obvious_complex_geometry_words"
+    ]
+  },
+  {
+    "path": "C:\\LM_Vibe\\AutoSolid\\testXT\\STENKA-VERHNYAYA_01.x_t",
+    "bytes": 26193,
+    "lines": 334,
+    "tokens": 6548,
+    "has_parasolid_header": true,
+    "header_end_line": 22,
+    "header": [
+      "**ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz**************************",
+      "**PARASOLID !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~0123456789**************************",
+      "**PART1;",
+      "MC=AMD64;",
+      "MC_MODEL=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel;",
+      "MC_ID=unknown;",
+      "OS=Windows_NT;",
+      "OS_RELEASE=unknown;",
+      "FRU=Parasolid Version 35.1, build 251, 11- 4-2023;",
+      "APPL=SOLIDWORKS 2024-2024157;",
+      "SITE=;",
+      "USER=unknown;",
+      "FORMAT=text;",
+      "GUISE=transmit;",
+      "KEY=26031.325463.008 ������ �������_01;",
+      "FILE=26031.325463.008 ������ �������_01.x_t;",
+      "DATE=Mon Nov 16 17:26:55 2026;",
+      "**PART2;",
+      "SCH=SCH_3501251_35102;",
+      "USFLD_SIZE=0;",
+      "**PART3;",
+      "**END_OF_HEADER*****************************************************************"
+    ],
+    "keyword_counts": {
+      "solid": 3,
+      "line": 2,
+      "face": 1,
+      "edge": 1,
+      "body": 4
+    },
+    "complex_keyword_counts": {},
+    "decimal_count": 293,
+    "decimal_min": -0.52525,
+    "decimal_max": 0.854901960784314,
+    "line_prefix_counts_top20": [
+      [
+        "0",
+        29
+      ],
+      [
+        "5",
+        11
+      ],
+      [
+        "1",
+        10
+      ],
+      [
+        "8",
+        9
+      ],
+      [
+        "6",
+        9
+      ],
+      [
+        "2",
+        5
+      ],
+      [
+        "9",
+        5
+      ],
+      [
+        "7",
+        5
+      ],
+      [
+        "25",
+        4
+      ],
+      [
+        "3",
+        4
+      ],
+      [
+        "81",
+        4
+      ],
+      [
+        "49",
+        3
+      ],
+      [
+        "4",
+        3
+      ],
+      [
+        "157",
+        3
+      ],
+      [
+        "819",
+        3
+      ],
+      [
+        "0815",
+        3
+      ],
+      [
+        "33",
+        2
+      ],
+      [
+        "41",
+        2
+      ],
+      [
+        "141",
+        2
+      ],
+      [
+        "39",
+        2
+      ]
+    ],
+    "contains_replacement_char": true,
+    "heuristic_hints": [
+      "no_obvious_complex_geometry_words"
+    ]
+  },
+  {
+    "path": "C:\\LM_Vibe\\AutoSolid\\testXT\\STENKA-ZADNYAYA.x_t",
+    "bytes": 7566,
+    "lines": 107,
+    "tokens": 1883,
+    "has_parasolid_header": true,
+    "header_end_line": 22,
+    "header": [
+      "**ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz**************************",
+      "**PARASOLID !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~0123456789**************************",
+      "**PART1;",
+      "MC=AMD64;",
+      "MC_MODEL=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel;",
+      "MC_ID=unknown;",
+      "OS=Windows_NT;",
+      "OS_RELEASE=unknown;",
+      "FRU=Parasolid Version 35.1, build 251, 11- 4-2023;",
+      "APPL=SOLIDWORKS 2024-2024157;",
+      "SITE=;",
+      "USER=unknown;",
+      "FORMAT=text;",
+      "GUISE=transmit;",
+      "KEY=26031.325441.004 ������ ������_00;",
+      "FILE=26031.325441.004 ������ ������_00.x_t;",
+      "DATE=Mon Nov 16 17:26:56 2026;",
+      "**PART2;",
+      "SCH=SCH_3501251_35102;",
+      "USFLD_SIZE=0;",
+      "**PART3;",
+      "**END_OF_HEADER*****************************************************************"
+    ],
+    "keyword_counts": {
+      "solid": 3,
+      "line": 2,
+      "face": 1,
+      "body": 4
+    },
+    "complex_keyword_counts": {},
+    "decimal_count": 68,
+    "decimal_min": -0.616,
+    "decimal_max": 2.7755,
+    "line_prefix_counts_top20": [
+      [
+        "0",
+        16
+      ],
+      [
+        "3",
+        4
+      ],
+      [
+        "1",
+        3
+      ],
+      [
+        "2",
+        3
+      ],
+      [
+        "81",
+        3
+      ],
+      [
+        "29",
+        2
+      ],
+      [
+        "7",
+        2
+      ],
+      [
+        "6",
+        2
+      ],
+      [
+        "6231",
+        1
+      ],
+      [
+        "255",
+        1
+      ],
+      [
+        "18",
+        1
+      ],
+      [
+        "999993",
+        1
+      ],
+      [
+        "67",
+        1
+      ],
+      [
+        "-1",
+        1
+      ],
+      [
+        "111",
+        1
+      ],
+      [
+        "16",
+        1
+      ],
+      [
+        "37",
+        1
+      ],
+      [
+        "32",
+        1
+      ],
+      [
+        "9",
+        1
+      ],
+      [
+        "73",
+        1
+      ]
+    ],
+    "contains_replacement_char": true,
+    "heuristic_hints": [
+      "small_file",
+      "no_obvious_complex_geometry_words"
+    ]
+  }
+]

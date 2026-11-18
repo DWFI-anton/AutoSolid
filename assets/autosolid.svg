@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14213D"/>
+      <stop offset="1" stop-color="#07111F"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8BE8FF"/>
+      <stop offset="1" stop-color="#2DA8E0"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#177DB3"/>
+      <stop offset="1" stop-color="#0A4877"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#35BDE7"/>
+      <stop offset="1" stop-color="#146B9F"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#000" flood-opacity=".42"/>
+    </filter>
+  </defs>
+  <rect x="24" y="24" width="976" height="976" rx="210" fill="url(#bg)"/>
+  <g filter="url(#shadow)">
+    <path d="M196 338 L545 186 L814 315 L464 471 Z" fill="url(#top)" stroke="#B9F4FF" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M196 338 L196 625 L464 780 L464 471 Z" fill="url(#front)" stroke="#45C6ED" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M464 471 L814 315 L814 598 L464 780 Z" fill="url(#side)" stroke="#2198CA" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M292 348 L545 238 L711 318 L458 430 Z" fill="#0B4A76" opacity=".55"/>
+    <path d="M323 340 L548 242 L664 298 L439 397 Z" fill="none" stroke="#A9F0FF" stroke-width="12" opacity=".85"/>
+  </g>
+  <g transform="translate(555 548)" filter="url(#shadow)">
+    <circle cx="0" cy="0" r="170" fill="#F4A340" stroke="#FFD48B" stroke-width="9"/>
+    <path d="M-82 11 H36 V-43 L112 30 L36 103 V49 H-82 Z" fill="#642C0A"/>
+  </g>
+</svg>
