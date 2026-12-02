@@ -57,6 +57,7 @@ def asset_path(relative_name: str) -> Path:
 
 @dataclass
 class ExportConfig:
+<<<<<<< Updated upstream
     """Настройки экспорта, сохраняемые в exporter_settings.json."""
 
     output_folder: str = r"C:\temp"          # Корневая папка для результатов
@@ -72,6 +73,22 @@ class ExportConfig:
     rebuild_assemblies: bool = True          # ForceRebuild3 перед чтением
     close_opened_documents: bool = True      # Закрывать документы, открытые программой
     max_filename_length: int = 50            # Максимальная длина имени файла X_T
+=======
+    output_folder: str = r"C:\temp"
+    export_x_t: bool = True
+    create_excel: bool = True
+    create_subassembly_excel: bool = True
+    overwrite_existing: bool = False
+    skip_suppressed: bool = True
+    skip_envelope: bool = True
+    skip_excluded_from_bom: bool = True
+    skip_simple_box: bool = False
+    only_root_folder: bool = True
+    resolve_lightweight: bool = True
+    rebuild_assemblies: bool = True
+    close_opened_documents: bool = True
+    max_filename_length: int = 50
+>>>>>>> Stashed changes
     designation_property: str = "Обозначение"
     description_property: str = "Наименование"
     material_property: str = "МАТЕРИАЛ"
@@ -137,6 +154,7 @@ class Exporter:
 
     def __init__(self, config: ExportConfig, event: callable):
         self.config = config
+<<<<<<< Updated upstream
         self.event = event                  # callback для сообщений в GUI
         self.app = None                     # SldWorks.Application
         self.root_model = None              # корневая сборка
@@ -150,6 +168,19 @@ class Exporter:
             "skipped": 0, "errors": 0, "suppressed": 0,
             "envelope": 0, "excluded_bom": 0,
         }
+=======
+        self.event = event
+        self.app = None
+        self.root_model = None
+        self.root_path = ""
+        self.output = Path()
+        self.exported: set[str] = set()
+        self.overall: OrderedDict[str, dict] = OrderedDict()
+        self.subassemblies: OrderedDict[str, dict] = OrderedDict()
+        self.stats = {"found": 0, "parts": 0, "subassemblies": 0, "saved": 0,
+                      "skipped": 0, "errors": 0, "suppressed": 0,
+                      "envelope": 0, "excluded_bom": 0, "simple_box": 0}
+>>>>>>> Stashed changes
         self.total = 0
         self.current = 0
         self.logger = logging.getLogger("autosolid")
@@ -180,6 +211,14 @@ class Exporter:
         """Безопасное получение атрибута COM-объекта."""
         try:
             return getattr(obj, name)
+        except Exception:
+            return default
+
+    @staticmethod
+    def _com_value(obj, name, default=None):
+        try:
+            value = getattr(obj, name)
+            return value() if callable(value) else value
         except Exception:
             return default
 
@@ -371,6 +410,131 @@ class Exporter:
                 return False
         return True
 
+    @staticmethod
+    def _unit_vector(values):
+        try:
+            values = [float(value) for value in values[:3]]
+            length = sum(value * value for value in values) ** 0.5
+            if length <= 1e-9:
+                return None
+            return tuple(value / length for value in values)
+        except (TypeError, ValueError, IndexError):
+            return None
+
+    @staticmethod
+    def _parallel(a, b, tolerance=1e-4):
+        return abs(abs(sum(x * y for x, y in zip(a, b))) - 1.0) <= tolerance
+
+    def _is_box_by_body_box(self, body):
+        """Fallback for Face2 objects that expose no ISurface through COM."""
+        try:
+            body_box = self._com_value(body, "GetBodyBox")
+            body_box = [float(value) for value in list(body_box)]
+            if len(body_box) < 6:
+                return False
+            dimensions = [abs(body_box[index + 3] - body_box[index]) for index in range(3)]
+            box_volume = dimensions[0] * dimensions[1] * dimensions[2]
+            if box_volume <= 1e-12:
+                return False
+
+            if not callable(getattr(body, "GetMassProperties", None)):
+                return False
+            mass_properties = body.GetMassProperties(1.0)
+            values = [float(value) for value in list(mass_properties)]
+            if len(values) < 4:
+                return False
+            volume = values[3]
+            return volume > 0 and abs(volume / box_volume - 1.0) <= 1e-4
+        except Exception as exc:
+            self.log(f"INFO: body-box fallback failed: {exc}")
+            return False
+
+    def _is_simple_box(self, model):
+        """Return True for a single rectangular solid, including split faces.
+
+        Imported and native SolidWorks bodies can split one planar side into
+        several coplanar faces.  Therefore the test must not require exactly
+        six B-Rep faces; it checks that all faces lie on only two planes in
+        each of three mutually perpendicular directions.
+        """
+        def fail(reason):
+            self.log(f"INFO: simple box check failed: {reason}")
+            return False
+
+        try:
+            bodies = self._items(model.GetBodies2(0, False))
+            if len(bodies) != 1:
+                return fail(f"solid bodies={len(bodies)}")
+            body = bodies[0]
+            faces = self._items(self._com_value(body, "GetFaces"))
+            if len(faces) < 6:
+                return fail(f"faces={len(faces)}")
+
+            normals = []
+            planes = []
+            for face in faces:
+                surface = self._com_value(face, "GetSurface")
+                if surface is None:
+                    surface = self._com_value(face, "IGetSurface")
+                if surface is None:
+                    if self._is_box_by_body_box(body):
+                        self.log("INFO: simple box detected by body box and volume")
+                        return True
+                    return fail("face has no surface")
+
+                if not bool(self._com_value(surface, "IsPlane", False)):
+                    return fail("non-planar face")
+                params = self._com_value(surface, "PlaneParams")
+                # PlaneParams order in SolidWorks is normal.x/y/z followed
+                # by rootPoint.x/y/z (the root point is in metres).
+                params = list(params)
+                normal = self._unit_vector(params[0:3])
+                if normal is None:
+                    return fail("invalid plane normal")
+                normals.append(normal)
+                if len(params) < 6:
+                    return fail("invalid plane parameters")
+                planes.append((normal, tuple(float(value) for value in params[3:6])))
+
+            # Group faces by unoriented normal.  Coplanar split faces end up in
+            # the same group, regardless of the orientation returned by COM.
+            groups = []
+            for normal in normals:
+                for group in groups:
+                    if self._parallel(normal, group[0]):
+                        group.append(normal)
+                        break
+                else:
+                    groups.append([normal])
+            if len(groups) != 3:
+                return fail(f"normal groups={[len(group) for group in groups]}")
+
+            reference_normals = [group[0] for group in groups]
+            for index, first in enumerate(reference_normals):
+                for second in reference_normals[index + 1:]:
+                    if abs(sum(a * b for a, b in zip(first, second))) > 1e-4:
+                        return fail("normal directions are not perpendicular")
+
+            # A rectangular solid has two and only two plane offsets along
+            # every normal direction.  Multiple faces at the same offset are
+            # allowed because SolidWorks may split a planar side.
+            tolerance = 1e-7  # metres, matching PlaneParams rootPoint units
+            for reference in reference_normals:
+                offsets = []
+                for normal, point in planes:
+                    if not self._parallel(normal, reference):
+                        continue
+                    sign = 1.0 if sum(a * b for a, b in zip(normal, reference)) >= 0 else -1.0
+                    offset = sign * sum(value * axis for value, axis in zip(point, reference))
+                    if not any(abs(offset - existing) <= tolerance for existing in offsets):
+                        offsets.append(offset)
+                if len(offsets) != 2 or abs(offsets[1] - offsets[0]) <= tolerance:
+                    return fail(f"plane offsets={len(offsets)}")
+            return True
+        except Exception as exc:
+            self.log(f"WARNING: simple box check failed: {exc}")
+            return False
+
     def _process_component(self, component, parent_key, parent_folder):
         """Обработать один компонент: деталь или подсборку."""
         path = self._component_path(component)
@@ -449,7 +613,12 @@ class Exporter:
                 )
 
             if self.config.export_x_t:
-                self._export_part(model, display, folder)
+                if self.config.skip_simple_box and self._is_simple_box(model):
+                    self.stats["skipped"] += 1
+                    self.stats["simple_box"] += 1
+                    self.log(f"EXPORT SKIP simple parallelepiped: {display}")
+                else:
+                    self._export_part(model, display, folder)
         finally:
             if opened and self.config.close_opened_documents:
                 self._close_doc(model)
@@ -737,6 +906,7 @@ class App:
         self.designation_property = StringVar(value=self.config.designation_property)
         self.description_property = StringVar(value=self.config.description_property)
         self.material_property = StringVar(value=self.config.material_property)
+<<<<<<< Updated upstream
 
         # Чекбоксы настроек
         self.vars = {
@@ -750,6 +920,14 @@ class App:
 
         self._build()
         self.root.after(100, self._poll)  # периодический опрос очереди событий
+=======
+        self.vars = {name: BooleanVar(value=getattr(self.config, name)) for name in (
+            "export_x_t", "create_excel", "create_subassembly_excel", "overwrite_existing",
+            "skip_suppressed", "skip_envelope", "skip_excluded_from_bom", "only_root_folder",
+            "skip_simple_box",
+            "resolve_lightweight", "rebuild_assemblies", "close_opened_documents")}
+        self._build(); self.root.after(100, self._poll)
+>>>>>>> Stashed changes
 
     def _build(self):
         """Построение интерфейса."""
@@ -770,6 +948,7 @@ class App:
         line.pack(fill="x", pady=(3, 10))
         ttk.Entry(line, textvariable=self.output).pack(side="left", fill="x", expand=True)
         ttk.Button(line, text="Выбрать…", command=self.choose_folder).pack(side="left", padx=(6, 0))
+<<<<<<< Updated upstream
 
         # --- Опции экспорта ---
         options = ttk.LabelFrame(frame, text="Что экспортировать и обновлять", padding=8)
@@ -809,6 +988,19 @@ class App:
             ("Свойство материала", self.material_property),
             ("Макс. длина имени X_T", self.max_filename),
         )
+=======
+        options = ttk.LabelFrame(frame, text="Что экспортировать и обновлять", padding=8); options.pack(fill="x")
+        labels = [("export_x_t", "Экспортировать детали в X_T"), ("create_excel", "Создавать общую спецификацию Excel"),
+                  ("create_subassembly_excel", "Создавать спецификации подсборок"), ("overwrite_existing", "Перезаписывать существующие X_T"),
+                  ("resolve_lightweight", "Разрешать lightweight-компоненты"), ("rebuild_assemblies", "Перестраивать сборки перед чтением")]
+        for i, (key, label) in enumerate(labels): ttk.Checkbutton(options, text=label, variable=self.vars[key]).grid(row=i // 2, column=i % 2, sticky="w", padx=6, pady=3)
+        filters = ttk.LabelFrame(frame, text="Пропускать компоненты", padding=8); filters.pack(fill="x", pady=(10, 0))
+        for i, (key, label) in enumerate((("skip_suppressed", "Погашенные"), ("skip_envelope", "Envelope"), ("skip_excluded_from_bom", "Исключённые из BOM"), ("skip_simple_box", "Простые параллелепипеды"), ("only_root_folder", "Не из папки сборки"))):
+            ttk.Checkbutton(filters, text=label, variable=self.vars[key]).grid(row=i // 4, column=i % 4, sticky="w", padx=6, pady=3)
+        advanced = ttk.LabelFrame(frame, text="Расширенные настройки", padding=8); advanced.pack(fill="x", pady=(10, 0))
+        fields = (("Свойство обозначения", self.designation_property), ("Свойство наименования", self.description_property),
+                  ("Свойство материала", self.material_property), ("Макс. длина имени X_T", self.max_filename))
+>>>>>>> Stashed changes
         for i, (label, variable) in enumerate(fields):
             ttk.Label(advanced, text=label).grid(
                 row=i // 2, column=(i % 2) * 2, sticky="w", padx=6, pady=3
