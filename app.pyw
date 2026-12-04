@@ -67,6 +67,7 @@ class ExportConfig:
     skip_suppressed: bool = True             # Пропускать погашенные компоненты
     skip_envelope: bool = True               # Пропускать envelope-компоненты
     skip_excluded_from_bom: bool = True      # Пропускать исключённые из BOM
+    skip_simple_box: bool = False            # Не экспортировать простые параллелепипеды в X_T
     only_root_folder: bool = True            # Только файлы из папки корневой сборки
     resolve_lightweight: bool = True         # Разрешать lightweight-компоненты
     rebuild_assemblies: bool = True          # ForceRebuild3 перед чтением
@@ -148,7 +149,7 @@ class Exporter:
         self.stats = {
             "found": 0, "parts": 0, "subassemblies": 0, "saved": 0,
             "skipped": 0, "errors": 0, "suppressed": 0,
-            "envelope": 0, "excluded_bom": 0,
+            "envelope": 0, "excluded_bom": 0, "simple_box": 0,
         }
         self.total = 0
         self.current = 0
@@ -180,6 +181,14 @@ class Exporter:
         """Безопасное получение атрибута COM-объекта."""
         try:
             return getattr(obj, name)
+        except Exception:
+            return default
+
+    @staticmethod
+    def _com_value(obj, name, default=None):
+        try:
+            value = getattr(obj, name)
+            return value() if callable(value) else value
         except Exception:
             return default
 
@@ -371,6 +380,131 @@ class Exporter:
                 return False
         return True
 
+    @staticmethod
+    def _unit_vector(values):
+        try:
+            values = [float(value) for value in values[:3]]
+            length = sum(value * value for value in values) ** 0.5
+            if length <= 1e-9:
+                return None
+            return tuple(value / length for value in values)
+        except (TypeError, ValueError, IndexError):
+            return None
+
+    @staticmethod
+    def _parallel(a, b, tolerance=1e-4):
+        return abs(abs(sum(x * y for x, y in zip(a, b))) - 1.0) <= tolerance
+
+    def _is_box_by_body_box(self, body):
+        """Fallback for Face2 objects that expose no ISurface through COM."""
+        try:
+            body_box = self._com_value(body, "GetBodyBox")
+            body_box = [float(value) for value in list(body_box)]
+            if len(body_box) < 6:
+                return False
+            dimensions = [abs(body_box[index + 3] - body_box[index]) for index in range(3)]
+            box_volume = dimensions[0] * dimensions[1] * dimensions[2]
+            if box_volume <= 1e-12:
+                return False
+
+            if not callable(getattr(body, "GetMassProperties", None)):
+                return False
+            mass_properties = body.GetMassProperties(1.0)
+            values = [float(value) for value in list(mass_properties)]
+            if len(values) < 4:
+                return False
+            volume = values[3]
+            return volume > 0 and abs(volume / box_volume - 1.0) <= 1e-4
+        except Exception as exc:
+            self.log(f"INFO: body-box fallback failed: {exc}")
+            return False
+
+    def _is_simple_box(self, model):
+        """Return True for a single rectangular solid, including split faces.
+
+        Imported and native SolidWorks bodies can split one planar side into
+        several coplanar faces.  Therefore the test must not require exactly
+        six B-Rep faces; it checks that all faces lie on only two planes in
+        each of three mutually perpendicular directions.
+        """
+        def fail(reason):
+            self.log(f"INFO: simple box check failed: {reason}")
+            return False
+
+        try:
+            bodies = self._items(model.GetBodies2(0, False))
+            if len(bodies) != 1:
+                return fail(f"solid bodies={len(bodies)}")
+            body = bodies[0]
+            faces = self._items(self._com_value(body, "GetFaces"))
+            if len(faces) < 6:
+                return fail(f"faces={len(faces)}")
+
+            normals = []
+            planes = []
+            for face in faces:
+                surface = self._com_value(face, "GetSurface")
+                if surface is None:
+                    surface = self._com_value(face, "IGetSurface")
+                if surface is None:
+                    if self._is_box_by_body_box(body):
+                        self.log("INFO: simple box detected by body box and volume")
+                        return True
+                    return fail("face has no surface")
+
+                if not bool(self._com_value(surface, "IsPlane", False)):
+                    return fail("non-planar face")
+                params = self._com_value(surface, "PlaneParams")
+                # PlaneParams order in SolidWorks is normal.x/y/z followed
+                # by rootPoint.x/y/z (the root point is in metres).
+                params = list(params)
+                normal = self._unit_vector(params[0:3])
+                if normal is None:
+                    return fail("invalid plane normal")
+                normals.append(normal)
+                if len(params) < 6:
+                    return fail("invalid plane parameters")
+                planes.append((normal, tuple(float(value) for value in params[3:6])))
+
+            # Group faces by unoriented normal.  Coplanar split faces end up in
+            # the same group, regardless of the orientation returned by COM.
+            groups = []
+            for normal in normals:
+                for group in groups:
+                    if self._parallel(normal, group[0]):
+                        group.append(normal)
+                        break
+                else:
+                    groups.append([normal])
+            if len(groups) != 3:
+                return fail(f"normal groups={[len(group) for group in groups]}")
+
+            reference_normals = [group[0] for group in groups]
+            for index, first in enumerate(reference_normals):
+                for second in reference_normals[index + 1:]:
+                    if abs(sum(a * b for a, b in zip(first, second))) > 1e-4:
+                        return fail("normal directions are not perpendicular")
+
+            # A rectangular solid has two and only two plane offsets along
+            # every normal direction.  Multiple faces at the same offset are
+            # allowed because SolidWorks may split a planar side.
+            tolerance = 1e-7  # metres, matching PlaneParams rootPoint units
+            for reference in reference_normals:
+                offsets = []
+                for normal, point in planes:
+                    if not self._parallel(normal, reference):
+                        continue
+                    sign = 1.0 if sum(a * b for a, b in zip(normal, reference)) >= 0 else -1.0
+                    offset = sign * sum(value * axis for value, axis in zip(point, reference))
+                    if not any(abs(offset - existing) <= tolerance for existing in offsets):
+                        offsets.append(offset)
+                if len(offsets) != 2 or abs(offsets[1] - offsets[0]) <= tolerance:
+                    return fail(f"plane offsets={len(offsets)}")
+            return True
+        except Exception as exc:
+            self.log(f"WARNING: simple box check failed: {exc}")
+            return False
+
     def _process_component(self, component, parent_key, parent_folder):
         """Обработать один компонент: деталь или подсборку."""
         path = self._component_path(component)
@@ -449,7 +583,12 @@ class Exporter:
                 )
 
             if self.config.export_x_t:
-                self._export_part(model, display, folder)
+                if self.config.skip_simple_box and self._is_simple_box(model):
+                    self.stats["skipped"] += 1
+                    self.stats["simple_box"] += 1
+                    self.log(f"EXPORT SKIP simple parallelepiped: {display}")
+                else:
+                    self._export_part(model, display, folder)
         finally:
             if opened and self.config.close_opened_documents:
                 self._close_doc(model)
@@ -744,6 +883,7 @@ class App:
             for name in (
                 "export_x_t", "create_excel", "create_subassembly_excel", "overwrite_existing",
                 "skip_suppressed", "skip_envelope", "skip_excluded_from_bom", "only_root_folder",
+                "skip_simple_box",
                 "resolve_lightweight", "rebuild_assemblies", "close_opened_documents",
             )
         }
@@ -794,10 +934,11 @@ class App:
             ("skip_suppressed", "Погашенные"),
             ("skip_envelope", "Envelope"),
             ("skip_excluded_from_bom", "Исключённые из BOM"),
+            ("skip_simple_box", "Простые параллелепипеды"),
             ("only_root_folder", "Не из папки сборки"),
         )):
             ttk.Checkbutton(filters, text=label, variable=self.vars[key]).grid(
-                row=0, column=i, sticky="w", padx=6, pady=3
+                row=i // 4, column=i % 4, sticky="w", padx=6, pady=3
             )
 
         # --- Расширенные настройки ---
