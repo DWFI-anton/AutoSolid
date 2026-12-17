@@ -350,15 +350,18 @@ class Exporter:
     def _should_process(self, component, path):
         """Проверка фильтров: suppressed / envelope / BOM / папка."""
         try:
-            if self.config.skip_suppressed and bool(component.IsSuppressed):
+            # У Component2 это COM-свойства, но в разных версиях pywin32
+            # часть из них приходит как значение, а часть — как вызываемый
+            # диспетчер.  Через _com_value корректно обрабатываются оба случая.
+            if self.config.skip_suppressed and bool(self._com_value(component, "IsSuppressed", False)):
                 self.stats["skipped"] += 1
                 self.stats["suppressed"] += 1
                 return False
-            if self.config.skip_envelope and bool(component.IsEnvelope):
+            if self.config.skip_envelope and bool(self._com_value(component, "IsEnvelope", False)):
                 self.stats["skipped"] += 1
                 self.stats["envelope"] += 1
                 return False
-            if self.config.skip_excluded_from_bom and bool(component.ExcludeFromBOM):
+            if self.config.skip_excluded_from_bom and bool(self._com_value(component, "ExcludeFromBOM", False)):
                 self.stats["skipped"] += 1
                 self.stats["excluded_bom"] += 1
                 return False
@@ -529,6 +532,36 @@ class Exporter:
         model = self.app.OpenDoc6(path, doc_type, self.OPEN_SILENT, configuration or "", 0, 0)
         return model, True
 
+    def _activate_configuration(self, model, configuration, rebuild=False):
+        """Переключить документ на конфигурацию ссылки из родительской сборки.
+
+        OpenDoc6 не переключает уже открытый документ.  Поэтому при экспорте
+        верхней сборки повторная ссылка на тот же файл могла обрабатываться в
+        активной конфигурации SolidWorks, а не в ReferencedConfiguration.
+        """
+        requested = str(configuration or "").strip()
+        if not requested:
+            try:
+                requested = str(model.ConfigurationManager.ActiveConfiguration.Name)
+            except Exception:
+                requested = ""
+        if requested:
+            try:
+                result = model.ShowConfiguration2(requested)
+                if result is False:
+                    self.log(f"WARNING: configuration was not activated: {requested}")
+            except Exception as exc:
+                self.log(f"WARNING: cannot activate configuration {requested}: {exc}")
+        if rebuild:
+            try:
+                model.EditRebuild3()
+            except Exception:
+                try:
+                    model.ForceRebuild3(False)
+                except Exception as exc:
+                    self.log(f"WARNING: rebuild failed for configuration {requested}: {exc}")
+        return requested
+
     def _process_part(self, component, path, configuration, parent_key, folder):
         """Обработать деталь: свойства, габариты, экспорт X_T, запись в спецификации."""
         self.stats["parts"] += 1
@@ -537,11 +570,9 @@ class Exporter:
             self.stats["errors"] += 1
             return
         try:
-            configuration = configuration or str(model.ConfigurationManager.ActiveConfiguration.Name)
-            try:
-                model.ShowConfiguration2(configuration)
-            except Exception:
-                pass
+            configuration = self._activate_configuration(
+                model, configuration, rebuild=self.config.rebuild_assemblies
+            )
 
             designation = self._property(model, configuration, self.config.designation_property)
             description = self._property(model, configuration, self.config.description_property)
@@ -602,10 +633,15 @@ class Exporter:
             return
         key = f"{path.lower()}|{configuration.lower()}"
         try:
+            # Важно сделать это до чтения дерева: _get_components берёт
+            # ActiveConfiguration, а не ReferencedConfiguration компонента.
+            configuration = self._activate_configuration(
+                model, configuration, rebuild=False
+            )
             if self.config.resolve_lightweight or self.config.rebuild_assemblies:
                 self._prepare_assembly(model)
-
-            configuration = configuration or str(model.ConfigurationManager.ActiveConfiguration.Name)
+            if self.config.rebuild_assemblies:
+                self._activate_configuration(model, configuration, rebuild=True)
             designation = self._property(model, configuration, self.config.designation_property)
             description = self._property(model, configuration, self.config.description_property)
             display = clean_name(
@@ -663,7 +699,13 @@ class Exporter:
         Get4 возвращает (was_resolved, value, resolved).
         """
         candidates = []
-        for candidate in (name, str(name).upper(), str(name).lower()):
+        text_name = str(name or "").strip()
+        for candidate in (
+            text_name,
+            text_name.upper(),
+            text_name.lower(),
+            text_name[:1].upper() + text_name[1:].lower(),
+        ):
             if candidate and candidate not in candidates:
                 candidates.append(candidate)
         for cfg in (configuration, ""):
@@ -680,14 +722,42 @@ class Exporter:
         return ""
 
     def _material(self, model, configuration):
-        """Материал: сначала свойство, затем GetMaterialIdName2."""
-        value = self._property(model, configuration, self.config.material_property)
-        if value:
-            return value
-        try:
-            return str(model.GetMaterialIdName2(configuration) or "").strip()
-        except Exception:
-            return ""
+        """Прочитать материал из свойства или из встроенного материала детали."""
+        # На практике встречаются варианты «Материал», «МАТЕРИАЛ» и
+        # английское «Material».  Get4 сравнивает имена свойств с учётом
+        # регистра, поэтому одного upper/lower недостаточно для варианта
+        # с заглавной только первой буквой.
+        property_names = (
+            self.config.material_property,
+            "Материал",
+            "МАТЕРИАЛ",
+            "Material",
+        )
+        seen = set()
+        for property_name in property_names:
+            key = str(property_name or "").casefold()
+            if key in seen:
+                continue
+            seen.add(key)
+            value = self._property(model, configuration, property_name)
+            if value:
+                return value
+
+        # Встроенный материал SolidWorks доступен не во всех версиях API
+        # одинаково: одни принимают имя конфигурации, другие требуют пустой
+        # аргумент или вызываются без аргументов.
+        for method_name in ("GetMaterialIdName2", "GetMaterialIdName"):
+            getter = getattr(model, method_name, None)
+            if not callable(getter):
+                continue
+            for args in ((configuration,), ("",), ()):
+                try:
+                    value = str(getter(*args) or "").strip()
+                    if value:
+                        return value
+                except Exception:
+                    continue
+        return ""
 
     @staticmethod
     def _dimensions(model):
