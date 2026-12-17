@@ -33,3 +33,5 @@ AssemblyExport.log
 Thumbs.db
 Desktop.ini
 app(dont work).pyw
+material_probe_result.txt
+probe_material.py

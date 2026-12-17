@@ -549,7 +549,13 @@ class Exporter:
             try:
                 result = model.ShowConfiguration2(requested)
                 if result is False:
-                    self.log(f"WARNING: configuration was not activated: {requested}")
+                    available = ""
+                    try:
+                        names = model.GetConfigurationNames()
+                        available = "; available=" + ", ".join(str(name) for name in (names or []))
+                    except Exception:
+                        pass
+                    self.log(f"WARNING: configuration was not activated: {requested}{available}")
             except Exception as exc:
                 self.log(f"WARNING: cannot activate configuration {requested}: {exc}")
         if rebuild:
@@ -582,6 +588,8 @@ class Exporter:
             )
             length, width, thickness = self._dimensions(model)
             material = self._material(model, configuration)
+            if not material:
+                self.log(f"WARNING: material is empty | file={path} | configuration={configuration}")
 
             subpath = self.subassemblies.get(parent_key, {}).get("path", "") if parent_key else ""
             item = {
@@ -708,15 +716,75 @@ class Exporter:
         ):
             if candidate and candidate not in candidates:
                 candidates.append(candidate)
-        for cfg in (configuration, ""):
+        contexts = []
+        for cfg in (configuration,):
+            if cfg and str(cfg).strip() not in contexts:
+                contexts.append(str(cfg).strip())
+        try:
+            active_cfg = str(model.ConfigurationManager.ActiveConfiguration.Name).strip()
+            if active_cfg and active_cfg not in contexts:
+                contexts.append(active_cfg)
+        except Exception:
+            pass
+        if "" not in contexts:
+            contexts.append("")
+
+        for cfg in contexts:
             try:
                 manager = model.Extension.CustomPropertyManager(cfg)
                 for candidate in candidates:
-                    result = manager.Get4(candidate, False, "", "")
-                    values = result if isinstance(result, (tuple, list)) else ()
-                    for index in (2, 1, 0):
-                        if index < len(values) and isinstance(values[index], str) and values[index].strip():
-                            return values[index].strip()
+                    try:
+                        import pythoncom
+                        from win32com.client import VARIANT
+
+                        # ValOut и ResolvedValOut — [out] BSTR. Передача
+                        # обычных Python-строк вызывает Type mismatch в
+                        # позднем COM-binding SolidWorks.
+                        value_out = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_BSTR, "")
+                        resolved_out = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_BSTR, "")
+                        manager.Get4(candidate, False, value_out, resolved_out)
+                        for raw in (resolved_out.value, value_out.value):
+                            value = str(raw or "").strip()
+                            if value and "SW-MATERIAL@@" not in value.upper():
+                                return value
+                    except Exception:
+                        pass
+
+                    # Get5/Get6 имеют дополнительные [out]-параметры, но
+                    # также требуют строго типизированные ByRef-значения.
+                    try:
+                        import pythoncom
+                        from win32com.client import VARIANT
+                        value_out = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_BSTR, "")
+                        resolved_out = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_BSTR, "")
+                        was_resolved = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_BOOL, False)
+                        manager.Get5(candidate, False, resolved_out, value_out, was_resolved)
+                        for raw in (resolved_out.value, value_out.value):
+                            value = str(raw or "").strip()
+                            if value and "SW-MATERIAL@@" not in value.upper():
+                                return value
+                    except Exception:
+                        pass
+
+                # Для связанных свойств (например, SW-Material) некоторые
+                # версии SolidWorks через Get4 возвращают только выражение-
+                # ссылку. GetAll3 надёжно отдаёт и вычисленное значение.
+                get_all = getattr(manager, "GetAll3", None)
+                if callable(get_all):
+                    result = get_all()
+                    if isinstance(result, (tuple, list)) and len(result) >= 4:
+                        names = list(result[0] or [])
+                        raw_values = list(result[2] or [])
+                        resolved_values = list(result[3] or [])
+                        wanted = {candidate.casefold() for candidate in candidates}
+                        for index, property_name in enumerate(names):
+                            if str(property_name).casefold() not in wanted:
+                                continue
+                            for values in (resolved_values, raw_values):
+                                if index < len(values):
+                                    value = str(values[index] or "").strip()
+                                    if value:
+                                        return value
             except Exception:
                 pass
         return ""
