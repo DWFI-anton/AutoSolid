@@ -1006,9 +1006,11 @@ class App:
         self.config = load_settings()
         self.events = queue.Queue()   # очередь сообщений от worker-потока
         self.running = False
+        self.active_selected = False
 
         # Переменные tkinter, привязанные к полям
         self.path = StringVar()
+        self.active_document = StringVar(value="Активный документ: не выбран")
         self.output = StringVar(value=self.config.output_folder)
         self.max_filename = StringVar(value=str(self.config.max_filename_length))
         self.designation_property = StringVar(value=self.config.designation_property)
@@ -1041,6 +1043,11 @@ class App:
         ttk.Entry(line, textvariable=self.path).pack(side="left", fill="x", expand=True)
         ttk.Button(line, text="Выбрать…", command=self.choose_file).pack(side="left", padx=(6, 0))
         ttk.Button(line, text="Взять активную", command=self.use_active_assembly).pack(side="left", padx=(6, 0))
+        ttk.Label(
+            frame,
+            textvariable=self.active_document,
+            wraplength=740,
+        ).pack(anchor="w", pady=(0, 10))
 
         # --- Папка экспорта ---
         ttk.Label(frame, text="Корневая папка экспорта").pack(anchor="w")
@@ -1126,12 +1133,50 @@ class App:
         )
         if value:
             self.path.set(value)
+            self.active_selected = False
+            self.active_document.set(f"Выбранный документ: {Path(value).name}\n{value}")
             self.output.set(str(Path(self.config.output_folder)))
 
     def use_active_assembly(self):
         """Использовать активный документ SolidWorks вместо выбора файла."""
+        try:
+            import pythoncom
+            import win32com.client
+
+            pythoncom.CoInitialize()
+            try:
+                app = win32com.client.GetActiveObject("SldWorks.Application")
+                active = app.ActiveDoc
+                if active is None:
+                    raise RuntimeError("В SolidWorks нет активного документа.")
+
+                title = getattr(active, "GetTitle", "")
+                title = title() if callable(title) else title
+                path = getattr(active, "GetPathName", "")
+                path = path() if callable(path) else path
+                title = str(title or Path(str(path or "")).name or "Без имени")
+                path = str(path or "")
+                doc_type = getattr(active, "GetType", 0)
+                doc_type = doc_type() if callable(doc_type) else doc_type
+                doc_type = int(doc_type or 0)
+                if doc_type != Exporter.DOC_ASSEMBLY:
+                    raise RuntimeError(
+                        f"Активный документ не является сборкой: {title}"
+                    )
+                if not path:
+                    raise RuntimeError("Активная сборка ещё не сохранена на диске.")
+            finally:
+                pythoncom.CoUninitialize()
+        except Exception as exc:
+            self.active_selected = False
+            self.active_document.set(f"Активный документ: не удалось получить ({exc})")
+            self.status.set("Не удалось получить активный документ SolidWorks")
+            return
+
         self.path.set("")
-        self.status.set("Будет обработана активная сборка SolidWorks")
+        self.active_selected = True
+        self.active_document.set(f"Активный документ: {title}\n{path}")
+        self.status.set(f"Будет обработана активная сборка: {title}")
 
     def choose_folder(self):
         value = filedialog.askdirectory()
@@ -1143,7 +1188,7 @@ class App:
         if self.running:
             return
         path = self.path.get().strip()
-        if not path and self.status.get() != "Будет обработана активная сборка SolidWorks":
+        if not path and not self.active_selected:
             messagebox.showwarning(
                 "Нет сборки",
                 "Выберите файл сборки или нажмите «Взять активную».",
